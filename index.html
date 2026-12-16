@@ -1069,5 +1069,95 @@ $('#go').addEventListener('click', async () => {
 });
 }
 </script>
+   <style id="sk-vr-sbs-style">
+  #sk-vr-toggle-btn {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 999999;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    font: 13px sans-serif;
+  }
+  body.sk-vr-sbs #cam,
+  body.sk-vr-sbs #gl,
+  body.sk-vr-sbs #fx,
+  body.sk-vr-sbs #hands,
+  body.sk-vr-sbs #world {
+    width: 50vw !important;
+    right: auto !important;
+  }
+  #sk-vr-right-eye {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 50vw;
+    height: 100vh;
+    z-index: 999990;
+    border-left: 2px solid #000000;
+    box-sizing: border-box;
+    pointer-events: none;
+    background: #000000;
+  }
+  body.sk-vr-sbs #sk-vr-right-eye {
+    display: block;
+  }
+  #sk-vr-right-eye video,
+  #sk-vr-right-eye canvas {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 50vw;
+    height: 100vh;
+    object-fit: cover;
+  }
+</style>
+<div id="sk-vr-right-eye">
+  <video id="sk-vr-cam-r" autoplay playsinline muted></video>
+  <canvas id="sk-vr-gl-r"></canvas>
+  <canvas id="sk-vr-fx-r"></canvas>
+  <canvas id="sk-vr-hands-r"></canvas>
+</div>
+<button id="sk-vr-toggle-btn" type="button">VR Split</button>
+<script>
+(() => {
+  const btn = document.getElementById("sk-vr-toggle-btn");
+  const camL = document.getElementById("cam");
+  const camR = document.getElementById("sk-vr-cam-r");
+  const pairs = [
+    ["gl", "sk-vr-gl-r"],
+    ["fx", "sk-vr-fx-r"],
+    ["hands", "sk-vr-hands-r"]
+  ].map(([l, r]) => [document.getElementById(l), document.getElementById(r)]);
+  let active = false;
+
+  function syncLoop() {
+    if (!active) return;
+    if (camL && camL.srcObject && camR.srcObject !== camL.srcObject) {
+      camR.srcObject = camL.srcObject;
+    }
+    for (const [src, dst] of pairs) {
+      if (src && dst && src.width && src.height) {
+        if (dst.width !== src.width || dst.height !== src.height) {
+          dst.width = src.width;
+          dst.height = src.height;
+        }
+        dst.getContext("2d").drawImage(src, 0, 0);
+      }
+    }
+    requestAnimationFrame(syncLoop);
+  }
+
+  btn.addEventListener("click", () => {
+    active = document.body.classList.toggle("sk-vr-sbs");
+    btn.textContent = active ? "Exit VR" : "VR Split";
+    if (active) syncLoop();
+  });
+})();
+</script>
 </body>
 </html>
